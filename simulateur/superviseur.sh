@@ -7,8 +7,12 @@ if [ -z "$seuil" ]; then
   exit 1
 fi
 
+# sans -t, Ctrl+C ne coupe pas l'abonne dans le conteneur : on le fait a la sortie
+client="superviseur-$$"
+trap 'docker exec mosquitto pkill -f "$client" 2>/dev/null' EXIT
+
 # pas de -t avec docker exec : sinon \r en fin de ligne
-docker exec -i mosquitto mosquitto_sub -t 'sensorhub/+/telemetry' -F '%t %p' |
+docker exec -i mosquitto mosquitto_sub -i "$client" -t 'sensorhub/+/telemetry' -F '%t %p' |
 while read -r topic payload; do
   id=$(echo "$topic" | cut -d/ -f2)
 
@@ -18,9 +22,11 @@ while read -r topic payload; do
     continue
   }
 
+  ts=$(echo "$payload" | jq -r '.ts // "?"')
+
   if echo "$temp $seuil" | awk '{ exit !($1 > $2) }'; then
-    echo "ALERTE [$id] $temp °C > $seuil °C"
+    echo "ALERTE [$id] $ts $temp °C > $seuil °C"
   else
-    echo "[$id] $temp °C"
+    echo "[$id] $ts $temp °C"
   fi
 done

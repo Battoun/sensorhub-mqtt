@@ -158,3 +158,18 @@ mq mosquitto_pub -t sensorhub/thermo-01/cmd -q 1 -m '{"v":1,"ts":"2026-12-09T15:
 Chaque commande reçoit un `ack` et les mesures passent à une toutes les 2 s. La recevoir deux fois ne change rien puisque c'est « régler à 2 s » et pas « diminuer de 3 s ».
 
 ![Palier D - commande et ack](captures/palier-d-cmd-ack.png)
+
+### Palier E (bonus) — Mesures rejouées
+
+`simulateur/rejeu.sh` simule une coupure réseau : il garde 4 mesures (une toutes les 5 s) pendant 20 s, puis les envoie d'un coup.
+
+```bash
+# Terminal 1
+./simulateur/superviseur.sh 30
+# Terminal 2
+./simulateur/rejeu.sh thermo-04
+```
+
+Le superviseur reçoit les 4 mesures en même temps, mais chacune garde son `ts` d'origine (5 s d'écart). Si l'application datait les mesures à la réception, elles auraient toutes la même heure.
+
+![Palier E - mesures rejouées](captures/palier-e-rejeu.png)
