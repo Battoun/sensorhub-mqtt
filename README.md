@@ -121,3 +121,25 @@ Avec Ctrl+C, `offline` n'apparaît pas : Ctrl+C ferme le tuyau, `mosquitto_pub` 
 Preuve 4 :
 
 ![Preuve 4 - offline, online, puis Ctrl+C](captures/preuve4-pannes.png)
+
+### Palier C — Alerte et message invalide
+
+Lancer le superviseur avec un seuil en °C (les capteurs tournent à côté) :
+
+```bash
+./simulateur/superviseur.sh 23
+```
+
+Il lit chaque mesure avec `jq` et affiche `ALERTE` si la température dépasse le seuil (comparaison avec `awk` car bash ne compare pas les décimaux). Si le payload n'est pas du JSON ou n'a pas de `temperature` numérique, `jq` échoue et le message est ignoré avec `|| continue`.
+
+Test du message invalide :
+
+```bash
+mq mosquitto_pub -t sensorhub/thermo-01/telemetry -m '{"t":"21,5"}'
+```
+
+Sortie obtenue :
+
+![Superviseur - alerte et message invalide](captures/palier-c-superviseur.png)
+
+Le réseau est une entrée non fiable : le broker accepte n'importe quel payload, et n'importe quel client peut publier sur nos topics (capteur bugué, mauvaise version, test à la main). L'application doit donc vérifier chaque message reçu et ne pas planter sur un message mal formé.
