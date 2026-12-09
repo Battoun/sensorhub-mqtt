@@ -173,3 +173,7 @@ Chaque commande reçoit un `ack` et les mesures passent à une toutes les 2 s. L
 Le superviseur reçoit les 4 mesures en même temps, mais chacune garde son `ts` d'origine (5 s d'écart). Si l'application datait les mesures à la réception, elles auraient toutes la même heure.
 
 ![Palier E - mesures rejouées](captures/palier-e-rejeu.png)
+
+## Étape 6
+
+Paliers réalisés : A, B, C, et les bonus D et E.
