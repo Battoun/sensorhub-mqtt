@@ -42,4 +42,34 @@ alias mq='DOCKER_CLI_HINTS=false docker exec -it mosquitto'
 
 ## Étape 3 — Fiabiliser la livraison (07.C)
 
+### 3.1 Message retenu
+
+Avec `-r`, l'abonné qui arrive après reçoit tout de suite `serre/device-42/status online`. Sans `-r`, il ne reçoit rien : le message est perdu pour lui car personne n'était abonné au moment de la publication.
+
+Preuve 1 :
+
+![Preuve 1 - message retenu](captures/preuve1-retenu.png)
+
+### 3.2 Testament
+
+`online` apparaît à la connexion, `offline` apparaît juste après le `pkill -9`. Avec Ctrl+D rien ne s'affiche : la déconnexion est propre, donc le broker ne publie pas le testament.
+
+Preuve 2 :
+
+![Preuve 2 - testament](captures/preuve2-testament.png)
+
+### 3.3 QoS
+
+Avec `-q 1` des deux côtés : l'abonné reçoit `PUBLISH (d0, q1, ...)` et renvoie un `PUBACK`, le publieur reçoit aussi son `PUBACK`. Si l'abonné est lancé sans `-q 1`, la commande arrive en `q0` et l'abonné n'envoie plus de `PUBACK` (le publieur en reçoit quand même un du broker). La QoS est donc négociée séparément entre chaque client et le broker.
+
+### Questions
+
+**9.** En QoS 1, si l'accusé se perd, le message est renvoyé et peut arriver deux fois. « Régler à 20 °C » est tolérante : l'appliquer deux fois donne le même résultat, alors que « monter de 1 °C » deux fois ferait +2 °C.
+
+**10.** Le statut est un état : une application qui démarre doit savoir tout de suite si l'objet est en ligne. Les mesures sont un flux qui se renouvelle toutes les quelques secondes, donc garder la dernière n'apporte pas grand-chose (et elle peut être vieille).
+
+**11.** Non, le testament n'est envoyé que si la connexion est coupée brutalement. Pour une déconnexion propre, l'objet doit publier lui-même `offline` (en retenu) avant de se déconnecter.
+
+**12.** Quand les mesures sont fréquentes et qu'une perte ne gêne pas, par exemple une température toutes les 5 s affichée sur un écran : si une mesure se perd, la suivante arrive juste après.
+
 ## Étape 5 — Mini-flotte simulée
