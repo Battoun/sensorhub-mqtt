@@ -77,3 +77,25 @@ Avec `-q 1` des deux côtés : l'abonné reçoit `PUBLISH (d0, q1, ...)` et renv
 Le contrat est dans [`docs/mqtt-contract.md`](docs/mqtt-contract.md).
 
 ## Étape 5 — Mini-flotte simulée
+
+### Palier A — Trois capteurs
+
+Lancer les 3 capteurs (un par terminal, ou en arrière-plan) :
+
+```bash
+./simulateur/capteur.sh thermo-01
+./simulateur/capteur.sh thermo-02
+./simulateur/capteur.sh thermo-03
+```
+
+Voir les mesures :
+
+```bash
+mq mosquitto_sub -t 'sensorhub/+/telemetry' -v
+```
+
+La boucle `while` ne lance pas `mosquitto_pub` à chaque mesure : elle écrit ses lignes dans un tuyau vers un seul `mosquitto_pub -l`, qui garde donc la même connexion (et le même testament) tant que le capteur tourne.
+
+Preuve 3 :
+
+![Preuve 3 - mesures des 3 capteurs](captures/preuve3-telemetry.png)
