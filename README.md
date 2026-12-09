@@ -99,3 +99,25 @@ La boucle `while` ne lance pas `mosquitto_pub` à chaque mesure : elle écrit se
 Preuve 3 :
 
 ![Preuve 3 - mesures des 3 capteurs](captures/preuve3-telemetry.png)
+
+### Palier B — Détecter les pannes
+
+Abonné sur les statuts (les 3 statuts s'affichent dès le démarrage car ils sont retenus) :
+
+```bash
+mq mosquitto_sub -t 'sensorhub/+/status' -v
+```
+
+Couper thermo-02 sans prévenir :
+
+```bash
+docker exec mosquitto pkill -9 -f thermo-02
+```
+
+L'abonné affiche `sensorhub/thermo-02/status offline`, puis `online` quand on relance `./simulateur/capteur.sh thermo-02`.
+
+Avec Ctrl+C, `offline` n'apparaît pas : Ctrl+C ferme le tuyau, `mosquitto_pub` reçoit la fin de l'entrée et se déconnecte proprement, donc le broker n'envoie pas le testament (et le statut retenu reste `online` alors que le capteur est arrêté).
+
+Preuve 4 :
+
+![Preuve 4 - offline, online, puis Ctrl+C](captures/preuve4-pannes.png)
