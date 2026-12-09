@@ -143,3 +143,18 @@ Sortie obtenue :
 ![Superviseur - alerte et message invalide](captures/palier-c-superviseur.png)
 
 Le réseau est une entrée non fiable : le broker accepte n'importe quel payload, et n'importe quel client peut publier sur nos topics (capteur bugué, mauvaise version, test à la main). L'application doit donc vérifier chaque message reçu et ne pas planter sur un message mal formé.
+
+### Palier D (bonus) — Commande et accusé
+
+`capteur.sh` écoute aussi `sensorhub/<id>/cmd` en QoS 1, sur une deuxième connexion avec l'identifiant `<id>-cmd` (deux connexions avec le même identifiant s'éjectent). Une commande règle la période de mesure, et le capteur répond sur `ack`.
+
+```bash
+# Terminal 1
+mq mosquitto_sub -t 'sensorhub/thermo-01/#' -v
+# Terminal 2 : envoyer deux fois la même commande
+mq mosquitto_pub -t sensorhub/thermo-01/cmd -q 1 -m '{"v":1,"ts":"2026-12-09T15:00:00Z","cmd_id":"c-02","period":2}'
+```
+
+Chaque commande reçoit un `ack` et les mesures passent à une toutes les 2 s. La recevoir deux fois ne change rien puisque c'est « régler à 2 s » et pas « diminuer de 3 s ».
+
+![Palier D - commande et ack](captures/palier-d-cmd-ack.png)
