@@ -32,6 +32,14 @@ alias mq='DOCKER_CLI_HINTS=false docker exec -it mosquitto'
 
 ## Étape 2 — Le contrat de messages (07.B)
 
+**5.** Le champ s'appelle `t` au lieu de `temperature`, la valeur est une chaîne avec une virgule au lieu d'un nombre, et il manque `v` et `ts`. Le broker ne lit pas le contenu, c'est donc à l'application qui reçoit le message de le vérifier et de le rejeter.
+
+**6.** Parce que la réception n'est pas le moment de la mesure : un message peut arriver en retard. Par exemple un capteur qui perd le Wi-Fi pendant 20 min garde ses 4 mesures et les envoie d'un coup au retour ; datées par l'application, elles auraient toutes la même heure.
+
+**7.** `v` donne la version du format. On peut faire évoluer le payload (v2) sans casser les applications qui lisent encore la v1.
+
+**8.** Binaire. Avec un réseau facturé à l'octet, passer d'environ 70 octets en JSON à environ 15 en binaire compte beaucoup, et la lisibilité n'a pas d'importance pour une mesure par heure.
+
 ## Étape 3 — Fiabiliser la livraison (07.C)
 
 ## Étape 5 — Mini-flotte simulée
