@@ -72,4 +72,8 @@ Avec `-q 1` des deux côtés : l'abonné reçoit `PUBLISH (d0, q1, ...)` et renv
 
 **12.** Quand les mesures sont fréquentes et qu'une perte ne gêne pas, par exemple une température toutes les 5 s affichée sur un écran : si une mesure se perd, la suivante arrive juste après.
 
+## Étape 4 — Contrat de SensorHub
+
+Le contrat est dans [`docs/mqtt-contract.md`](docs/mqtt-contract.md).
+
 ## Étape 5 — Mini-flotte simulée
